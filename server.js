@@ -1,6 +1,7 @@
 // Ecom Bookstore - main server file.
 // Start with: npm run dev  (reads settings from .env)
 const express = require("express");
+const session = require("express-session");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,20 @@ app.use(express.static("public"));
 // Read form posts (req.body) and JSON bodies (fetch)
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+
+// Session-based login (Ch 11.3). The cookie only holds a session id;
+// the user data stays on the server in req.session.
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false, // no cookie until something is stored
+    cookie: {
+      httpOnly: true, // browser JavaScript can't read the cookie
+      maxAge: 2 * 60 * 60 * 1000, // session expires after 2 hours
+    },
+  })
+);
 
 app.listen(PORT, function () {
   console.log("Listening on port " + PORT + "...");
