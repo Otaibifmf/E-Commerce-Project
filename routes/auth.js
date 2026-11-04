@@ -76,4 +76,33 @@ router.get("/login", function (req, res) {
   res.render("auth/login", { title: "Log in", email: "" });
 });
 
+// POST /login - check the email and password
+router.post("/login", async function (req, res) {
+  try {
+    const [rows] = await pool.query(
+      "SELECT id, name, email, role, password_hash FROM users WHERE email = ?",
+      [req.body.email]
+    );
+
+    // Same message for a wrong email or a wrong password,
+    // so nobody can find out which emails have accounts
+    if (rows.length === 0 || !bcrypt.compareSync(req.body.password, rows[0].password_hash)) {
+      return res.render("auth/login", {
+        title: "Log in",
+        email: req.body.email,
+        error: ["Invalid email or password"],
+      });
+    }
+
+    // Save the user in the session (never the password hash)
+    const user = rows[0];
+    req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+    req.session.flash = { type: "success", text: "Welcome back, " + user.name };
+    res.redirect("/");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
 module.exports = router;
