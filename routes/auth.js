@@ -68,4 +68,12 @@ router.post("/register", registerRules, async function (req, res) {
   }
 });
 
+// GET /login - show the login form
+router.get("/login", function (req, res) {
+  if (req.session.user) {
+    return res.redirect("/");
+  }
+  res.render("auth/login", { title: "Log in", email: "" });
+});
+
 module.exports = router;
