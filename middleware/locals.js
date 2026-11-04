@@ -42,7 +42,7 @@ async function locals(req, res, next) {
     next();
   } catch (err) {
     console.log(err);
-    res.status(500).send("Something went wrong");
+    res.status(500).render("500");
   }
 }
 
