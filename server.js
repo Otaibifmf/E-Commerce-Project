@@ -2,6 +2,7 @@
 // Start with: npm run dev  (reads settings from .env)
 const express = require("express");
 const session = require("express-session");
+const locals = require("./middleware/locals");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +31,9 @@ app.use(
     },
   })
 );
+
+// Values every view needs: user, cart count, categories, flash
+app.use(locals);
 
 app.listen(PORT, function () {
   console.log("Listening on port " + PORT + "...");
