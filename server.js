@@ -35,6 +35,9 @@ app.use(
 // Values every view needs: user, cart count, categories, flash
 app.use(locals);
 
+// Routes
+app.use(require("./routes/auth"));
+
 // 404: no route above matched this URL
 app.use(function (req, res) {
   res.status(404).render("404");
