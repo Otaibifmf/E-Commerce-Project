@@ -1,0 +1,7 @@
+node_modules/
+.env
+.DS_Store
+
+# product images are added by the admin; only the seed images are kept in git
+public/uploads/*
+!public/uploads/seed/
