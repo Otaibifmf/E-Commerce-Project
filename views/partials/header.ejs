@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %> | <%= storeName %></title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="/" class="logo"><%= storeName %></a>
+
+      <!-- Search goes to the search results page -->
+      <form action="/search" method="GET" class="search-form">
+        <input type="search" name="q" placeholder="Search books or authors" required>
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <nav class="nav-links">
+        <% if (currentUser) { %>
+          <a href="/cart">Cart (<%= cartCount %>)</a>
+          <a href="/account">My Account</a>
+          <% if (currentUser.role === "admin") { %>
+            <a href="/admin">Admin</a>
+          <% } %>
+          <!-- Logout is a POST so a link on another site can't log the user out -->
+          <form action="/logout" method="POST" class="inline-form">
+            <button type="submit" class="link-button">Logout</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Login</a>
+          <a href="/register" class="btn btn-primary">Register</a>
+        <% } %>
+      </nav>
+    </div>
+
+    <!-- Category filter: one link per category -->
+    <nav class="container category-bar">
+      <% for (let i = 0; i < categories.length; i++) { %>
+        <a href="/category/<%= categories[i].slug %>"><%= categories[i].name %></a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="container">
+    <%- include("flash") %>
