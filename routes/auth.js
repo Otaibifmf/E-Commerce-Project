@@ -105,4 +105,11 @@ router.post("/login", async function (req, res) {
   }
 });
 
+// POST /logout - remove the user from the session
+router.post("/logout", function (req, res) {
+  delete req.session.user;
+  req.session.flash = { type: "success", text: "You have logged out" };
+  res.redirect("/");
+});
+
 module.exports = router;
