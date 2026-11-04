@@ -2,6 +2,7 @@
 const express = require("express");
 const { body, validationResult } = require("express-validator");
 const bcrypt = require("bcryptjs");
+const rateLimit = require("express-rate-limit");
 const pool = require("../config/db");
 
 const router = express.Router();
@@ -76,8 +77,22 @@ router.get("/login", function (req, res) {
   res.render("auth/login", { title: "Log in", email: "" });
 });
 
+// Rate limit: max 5 login attempts per 15 minutes from the same computer,
+// so nobody can guess passwords over and over (brute force)
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  handler: function (req, res) {
+    res.status(429).render("auth/login", {
+      title: "Log in",
+      email: req.body.email,
+      error: ["Too many login attempts, try again in 15 minutes"],
+    });
+  },
+});
+
 // POST /login - check the email and password
-router.post("/login", async function (req, res) {
+router.post("/login", loginLimiter, async function (req, res) {
   try {
     const [rows] = await pool.query(
       "SELECT id, name, email, role, password_hash FROM users WHERE email = ?",
