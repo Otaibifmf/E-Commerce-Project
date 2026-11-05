@@ -3,6 +3,7 @@
 
 <h1>Manage books</h1>
 <p><a href="/admin">Back to dashboard</a></p>
+<p><a href="/admin/products/new" class="btn btn-primary">Add a book</a></p>
 
 <% if (products.length === 0) { %>
   <p class="muted">No books yet.</p>
@@ -14,6 +15,7 @@
       <th>Category</th>
       <th>Price</th>
       <th>Stock</th>
+      <th></th>
     </tr>
     <% for (let i = 0; i < products.length; i++) { %>
       <tr>
@@ -22,6 +24,7 @@
         <td><%= products[i].category %></td>
         <td><%= products[i].price %> SAR</td>
         <td><%= products[i].stock %></td>
+        <td><a href="/admin/products/<%= products[i].id %>/edit">Edit</a></td>
       </tr>
     <% } %>
   </table>

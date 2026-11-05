@@ -38,3 +38,15 @@
   border: 1px solid var(--border);
   text-align: left;
 }
+
+/* Add/edit book form: round button next to each image path box */
+.image-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.image-row input[type="radio"] {
+  width: auto;
+}
