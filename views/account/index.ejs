@@ -32,4 +32,28 @@
   <button type="submit" class="btn btn-primary">Save profile</button>
 </form>
 
+<h2>Change password</h2>
+
+<form action="/account/password" method="POST" class="form">
+  <div class="form-group">
+    <label for="currentPassword">Current password</label>
+    <input type="password" id="currentPassword" name="currentPassword" required>
+    <% if (errors.currentPassword) { %><p class="field-error"><%= errors.currentPassword.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="newPassword">New password</label>
+    <input type="password" id="newPassword" name="newPassword" required minlength="8">
+    <% if (errors.newPassword) { %><p class="field-error"><%= errors.newPassword.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="confirmPassword">Confirm new password</label>
+    <input type="password" id="confirmPassword" name="confirmPassword" required>
+    <% if (errors.confirmPassword) { %><p class="field-error"><%= errors.confirmPassword.msg %></p><% } %>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Change password</button>
+</form>
+
 <%- include("../partials/footer") %>

@@ -1,6 +1,7 @@
 // My Account page: edit profile and change password
 const express = require("express");
 const { body, validationResult } = require("express-validator");
+const bcrypt = require("bcryptjs");
 const pool = require("../config/db");
 const { requireLogin } = require("../middleware/auth");
 
@@ -53,6 +54,49 @@ router.post("/account/profile", requireLogin, profileRules, async function (req,
     // Keep the name in the header up to date
     req.session.user.name = req.body.name;
     req.session.flash = { type: "success", text: "Profile updated" };
+    res.redirect("/account");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
+// Server-side rules for the change password form
+const passwordRules = [
+  body("newPassword").isLength({ min: 8 }).withMessage("New password must be at least 8 characters"),
+  body("confirmPassword")
+    .custom(function (value, { req }) {
+      return value === req.body.newPassword;
+    })
+    .withMessage("Passwords do not match"),
+];
+
+// POST /account/password - change the password (needs the current one)
+router.post("/account/password", requireLogin, passwordRules, async function (req, res) {
+  try {
+    const [rows] = await pool.query(
+      "SELECT name, email, phone, address, password_hash FROM users WHERE id = ?",
+      [req.session.user.id]
+    );
+    const user = rows[0];
+
+    const result = validationResult(req);
+    const errors = result.mapped();
+    let hasErrors = result.array().length > 0;
+
+    if (!bcrypt.compareSync(req.body.currentPassword, user.password_hash)) {
+      errors.currentPassword = { msg: "Current password is wrong" };
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      return res.render("account/index", { title: "My Account", user: user, errors: errors });
+    }
+
+    const newHash = bcrypt.hashSync(req.body.newPassword, 12);
+    await pool.query("UPDATE users SET password_hash = ? WHERE id = ?", [newHash, req.session.user.id]);
+
+    req.session.flash = { type: "success", text: "Password changed" };
     res.redirect("/account");
   } catch (err) {
     console.log(err);
