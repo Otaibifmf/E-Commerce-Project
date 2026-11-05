@@ -24,3 +24,17 @@
   font-weight: bold;
   color: var(--primary);
 }
+
+/* Lists of rows on the manage pages (books, ...) */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+}

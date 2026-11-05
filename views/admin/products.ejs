@@ -1,0 +1,30 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Manage books</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<% if (products.length === 0) { %>
+  <p class="muted">No books yet.</p>
+<% } else { %>
+  <table class="admin-table">
+    <tr>
+      <th>Title</th>
+      <th>Author</th>
+      <th>Category</th>
+      <th>Price</th>
+      <th>Stock</th>
+    </tr>
+    <% for (let i = 0; i < products.length; i++) { %>
+      <tr>
+        <td><%= products[i].title %></td>
+        <td><%= products[i].author %></td>
+        <td><%= products[i].category %></td>
+        <td><%= products[i].price %> SAR</td>
+        <td><%= products[i].stock %></td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
