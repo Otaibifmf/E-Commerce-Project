@@ -39,6 +39,7 @@ app.use(locals);
 app.use(require("./routes/auth"));
 app.use(require("./routes/account"));
 app.use(require("./routes/admin"));
+app.use(require("./routes/adminProducts"));
 
 // 404: no route above matched this URL
 app.use(function (req, res) {
