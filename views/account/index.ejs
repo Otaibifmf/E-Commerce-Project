@@ -1,0 +1,59 @@
+<%- include("../partials/header", { title: title }) %>
+
+<h1>My Account</h1>
+<p><a href="/orders">View my orders</a></p>
+
+<h2>Profile</h2>
+
+<form action="/account/profile" method="POST" class="form">
+  <div class="form-group">
+    <label for="email">Email (can't be changed)</label>
+    <input type="email" id="email" value="<%= user.email %>" disabled>
+  </div>
+
+  <div class="form-group">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" required value="<%= user.name %>">
+    <% if (errors.name) { %><p class="field-error"><%= errors.name.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="phone">Phone (05XXXXXXXX)</label>
+    <input type="text" id="phone" name="phone" required pattern="05[0-9]{8}" value="<%= user.phone %>">
+    <% if (errors.phone) { %><p class="field-error"><%= errors.phone.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="address">Address</label>
+    <input type="text" id="address" name="address" required value="<%= user.address %>">
+    <% if (errors.address) { %><p class="field-error"><%= errors.address.msg %></p><% } %>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save profile</button>
+</form>
+
+<h2>Change password</h2>
+
+<form action="/account/password" method="POST" class="form">
+  <div class="form-group">
+    <label for="currentPassword">Current password</label>
+    <input type="password" id="currentPassword" name="currentPassword" required>
+    <% if (errors.currentPassword) { %><p class="field-error"><%= errors.currentPassword.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="newPassword">New password</label>
+    <input type="password" id="newPassword" name="newPassword" required minlength="8">
+    <% if (errors.newPassword) { %><p class="field-error"><%= errors.newPassword.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="confirmPassword">Confirm new password</label>
+    <input type="password" id="confirmPassword" name="confirmPassword" required>
+    <% if (errors.confirmPassword) { %><p class="field-error"><%= errors.confirmPassword.msg %></p><% } %>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Change password</button>
+</form>
+
+<%- include("../partials/footer") %>
