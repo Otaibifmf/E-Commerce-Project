@@ -1,0 +1,24 @@
+<%- include("../partials/header", { title: title }) %>
+
+<h1>Admin dashboard</h1>
+
+<div class="stats">
+  <div class="stat">
+    <p class="stat-number"><%= userCount %></p>
+    <p class="muted">Users</p>
+  </div>
+  <div class="stat">
+    <p class="stat-number"><%= productCount %></p>
+    <p class="muted">Books</p>
+  </div>
+  <div class="stat">
+    <p class="stat-number"><%= orderCount %></p>
+    <p class="muted">Orders</p>
+  </div>
+  <div class="stat">
+    <p class="stat-number"><%= revenue.toFixed(2) %> SAR</p>
+    <p class="muted">Revenue (not counting cancelled orders)</p>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>
