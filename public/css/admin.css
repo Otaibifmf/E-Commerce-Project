@@ -50,3 +50,9 @@
 .image-row input[type="radio"] {
   width: auto;
 }
+
+/* Red text for delete buttons in the lists */
+.danger-link {
+  color: var(--danger);
+  margin-left: 12px;
+}

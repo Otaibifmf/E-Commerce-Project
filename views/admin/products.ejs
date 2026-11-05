@@ -24,7 +24,13 @@
         <td><%= products[i].category %></td>
         <td><%= products[i].price %> SAR</td>
         <td><%= products[i].stock %></td>
-        <td><a href="/admin/products/<%= products[i].id %>/edit">Edit</a></td>
+        <td>
+          <a href="/admin/products/<%= products[i].id %>/edit">Edit</a>
+          <!-- Delete is a POST form so a plain link can't delete a book -->
+          <form action="/admin/products/<%= products[i].id %>/delete" method="POST" class="inline-form">
+            <button type="submit" class="link-button danger-link">Delete</button>
+          </form>
+        </td>
       </tr>
     <% } %>
   </table>

@@ -198,4 +198,31 @@ router.post("/admin/products/:id", requireAdmin, productRules, async function (r
   }
 });
 
+// POST /admin/products/:id/delete - delete a book that was never ordered
+router.post("/admin/products/:id/delete", requireAdmin, async function (req, res) {
+  try {
+    // Old orders must keep their books, so MySQL won't delete an ordered book
+    const [ordered] = await pool.query(
+      "SELECT COUNT(*) AS total FROM order_items WHERE product_id = ?",
+      [req.params.id]
+    );
+    if (ordered[0].total > 0) {
+      req.session.flash = {
+        type: "error",
+        text: "This book is in past orders, so it can't be deleted. Set its stock to 0 instead.",
+      };
+      return res.redirect("/admin/products");
+    }
+
+    // Its images, reviews and cart rows are deleted with it (ON DELETE CASCADE)
+    await pool.query("DELETE FROM products WHERE id = ?", [req.params.id]);
+
+    req.session.flash = { type: "success", text: "Book deleted" };
+    res.redirect("/admin/products");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
 module.exports = router;
