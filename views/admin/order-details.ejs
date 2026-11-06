@@ -1,0 +1,39 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Order #<%= order.id %></h1>
+<p><a href="/admin/orders">Back to orders</a></p>
+
+<p><strong>Status:</strong> <%= order.status %></p>
+
+<h2>Customer</h2>
+<p>
+  <%= order.name %><br>
+  <%= order.email %><br>
+  <%= order.phone %>
+</p>
+
+<h2>Shipping address</h2>
+<p><%= order.shipping_address %></p>
+
+<h2>Books</h2>
+<table class="admin-table">
+  <tr>
+    <th>Book</th>
+    <th>Quantity</th>
+    <th>Unit price</th>
+  </tr>
+  <% for (let i = 0; i < items.length; i++) { %>
+    <tr>
+      <td><%= items[i].title %></td>
+      <td><%= items[i].quantity %></td>
+      <td><%= items[i].unit_price %> SAR</td>
+    </tr>
+  <% } %>
+</table>
+
+<p>Subtotal: <%= order.subtotal %> SAR</p>
+<p>Discount: <%= order.discount %> SAR</p>
+<p><strong>Total: <%= order.total %> SAR</strong></p>
+
+<%- include("../partials/footer") %>
