@@ -1,0 +1,25 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Edit category</h1>
+<p><a href="/admin/categories">Back to categories</a></p>
+
+<form action="/admin/categories/<%= id %>" method="POST" class="form">
+  <div class="form-group">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" required value="<%= form.name %>">
+    <% if (errors.name) { %><p class="field-error"><%= errors.name.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="slug">Slug</label>
+    <p class="muted">The name used in the link, e.g. self-help for /category/self-help.
+      Small letters, numbers and dashes only.</p>
+    <input type="text" id="slug" name="slug" required value="<%= form.slug %>">
+    <% if (errors.slug) { %><p class="field-error"><%= errors.slug.msg %></p><% } %>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save category</button>
+</form>
+
+<%- include("../partials/footer") %>

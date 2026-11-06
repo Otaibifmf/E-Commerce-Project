@@ -81,4 +81,87 @@ router.post("/admin/categories", requireAdmin, categoryRules, async function (re
   }
 });
 
+// GET /admin/categories/:id/edit - small form to rename a category
+router.get("/admin/categories/:id/edit", requireAdmin, async function (req, res) {
+  try {
+    const [rows] = await pool.query("SELECT * FROM categories WHERE id = ?", [req.params.id]);
+    if (rows.length === 0) {
+      return res.status(404).render("404");
+    }
+    res.render("admin/category-form", {
+      title: "Edit category",
+      id: req.params.id,
+      form: rows[0],
+      errors: {},
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
+// POST /admin/categories/:id - save the new name and slug
+router.post("/admin/categories/:id", requireAdmin, categoryRules, async function (req, res) {
+  try {
+    const result = validationResult(req);
+    const errors = result.mapped();
+    let hasErrors = result.array().length > 0;
+
+    if (await checkTaken(req, req.params.id, errors)) {
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      return res.render("admin/category-form", {
+        title: "Edit category",
+        id: req.params.id,
+        form: req.body,
+        errors: errors,
+      });
+    }
+
+    const [saved] = await pool.query("UPDATE categories SET name = ?, slug = ? WHERE id = ?", [
+      req.body.name,
+      req.body.slug,
+      req.params.id,
+    ]);
+    // No row changed means there is no category with this id
+    if (saved.affectedRows === 0) {
+      return res.status(404).render("404");
+    }
+
+    req.session.flash = { type: "success", text: "Category updated" };
+    res.redirect("/admin/categories");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
+// POST /admin/categories/:id/delete - delete a category that has no books
+router.post("/admin/categories/:id/delete", requireAdmin, async function (req, res) {
+  try {
+    // Every book needs a category, so MySQL won't delete one that still has books
+    const [books] = await pool.query(
+      "SELECT COUNT(*) AS total FROM products WHERE category_id = ?",
+      [req.params.id]
+    );
+    if (books[0].total > 0) {
+      req.session.flash = {
+        type: "error",
+        text: "This category still has books. Move or delete its books first.",
+      };
+      return res.redirect("/admin/categories");
+    }
+
+    await pool.query("DELETE FROM categories WHERE id = ?", [req.params.id]);
+
+    req.session.flash = { type: "success", text: "Category deleted" };
+    res.redirect("/admin/categories");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
 module.exports = router;

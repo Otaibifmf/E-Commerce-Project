@@ -31,11 +31,19 @@
     <tr>
       <th>Name</th>
       <th>Slug</th>
+      <th></th>
     </tr>
     <% for (let i = 0; i < categories.length; i++) { %>
       <tr>
         <td><%= categories[i].name %></td>
         <td><%= categories[i].slug %></td>
+        <td>
+          <a href="/admin/categories/<%= categories[i].id %>/edit">Edit</a>
+          <!-- Delete is a POST form so a plain link can't delete a category -->
+          <form action="/admin/categories/<%= categories[i].id %>/delete" method="POST" class="inline-form">
+            <button type="submit" class="link-button danger-link">Delete</button>
+          </form>
+        </td>
       </tr>
     <% } %>
   </table>
