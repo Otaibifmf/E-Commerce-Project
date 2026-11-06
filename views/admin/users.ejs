@@ -1,0 +1,27 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Manage users</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<table class="admin-table">
+  <tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Role</th>
+  </tr>
+  <% for (let i = 0; i < users.length; i++) { %>
+    <tr>
+      <td>
+        <%= users[i].name %>
+        <% if (users[i].id === currentUser.id) { %><span class="muted">(you)</span><% } %>
+      </td>
+      <td><%= users[i].email %></td>
+      <td><%= users[i].phone %></td>
+      <td><%= users[i].role %></td>
+    </tr>
+  <% } %>
+</table>
+
+<%- include("../partials/footer") %>
