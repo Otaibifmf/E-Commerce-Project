@@ -1,0 +1,16 @@
+<%# Status dropdown for one order (used on the orders list and the details page).
+    Cancelled orders are final, so they get no form. %>
+<% if (order.status !== "cancelled") { %>
+  <form action="/admin/orders/<%= order.id %>/status" method="POST" class="inline-form">
+    <select name="status" class="status-select">
+      <% for (let i = 0; i < statuses.length; i++) { %>
+        <% if (statuses[i] === order.status) { %>
+          <option value="<%= statuses[i] %>" selected><%= statuses[i] %></option>
+        <% } else { %>
+          <option value="<%= statuses[i] %>"><%= statuses[i] %></option>
+        <% } %>
+      <% } %>
+    </select>
+    <button type="submit" class="btn">Update status</button>
+  </form>
+<% } %>

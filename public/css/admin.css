@@ -56,3 +56,9 @@
   color: var(--danger);
   margin-left: 12px;
 }
+
+/* Status dropdown on the orders pages sits next to its button */
+.status-select {
+  width: auto;
+  margin-right: 6px;
+}
