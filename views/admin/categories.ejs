@@ -1,0 +1,44 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Manage categories</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<h2>Add a category</h2>
+<form action="/admin/categories" method="POST" class="form">
+  <div class="form-group">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" required value="<%= form.name %>">
+    <% if (errors.name) { %><p class="field-error"><%= errors.name.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="slug">Slug</label>
+    <p class="muted">The name used in the link, e.g. self-help for /category/self-help.
+      Small letters, numbers and dashes only.</p>
+    <input type="text" id="slug" name="slug" required value="<%= form.slug %>">
+    <% if (errors.slug) { %><p class="field-error"><%= errors.slug.msg %></p><% } %>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Add category</button>
+</form>
+
+<h2>All categories</h2>
+<% if (categories.length === 0) { %>
+  <p class="muted">No categories yet.</p>
+<% } else { %>
+  <table class="admin-table">
+    <tr>
+      <th>Name</th>
+      <th>Slug</th>
+    </tr>
+    <% for (let i = 0; i < categories.length; i++) { %>
+      <tr>
+        <td><%= categories[i].name %></td>
+        <td><%= categories[i].slug %></td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
