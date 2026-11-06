@@ -13,6 +13,7 @@
       <th>Customer</th>
       <th>Total</th>
       <th>Status</th>
+      <th>Change status</th>
       <th></th>
     </tr>
     <% for (let i = 0; i < orders.length; i++) { %>
@@ -21,6 +22,7 @@
         <td><%= orders[i].customer %></td>
         <td><%= orders[i].total %> SAR</td>
         <td><%= orders[i].status %></td>
+        <td><%- include("_status-form", { order: orders[i], statuses: statuses }) %></td>
         <td><a href="/admin/orders/<%= orders[i].id %>">View</a></td>
       </tr>
     <% } %>

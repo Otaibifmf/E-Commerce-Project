@@ -5,6 +5,7 @@
 <p><a href="/admin/orders">Back to orders</a></p>
 
 <p><strong>Status:</strong> <%= order.status %></p>
+<%- include("_status-form", { order: order, statuses: statuses }) %>
 
 <h2>Customer</h2>
 <p>
