@@ -1,0 +1,28 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Manage orders</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<% if (orders.length === 0) { %>
+  <p class="muted">No orders yet.</p>
+<% } else { %>
+  <table class="admin-table">
+    <tr>
+      <th>Order #</th>
+      <th>Customer</th>
+      <th>Total</th>
+      <th>Status</th>
+    </tr>
+    <% for (let i = 0; i < orders.length; i++) { %>
+      <tr>
+        <td><%= orders[i].id %></td>
+        <td><%= orders[i].customer %></td>
+        <td><%= orders[i].total %> SAR</td>
+        <td><%= orders[i].status %></td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
