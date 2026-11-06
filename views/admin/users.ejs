@@ -10,6 +10,7 @@
     <th>Email</th>
     <th>Phone</th>
     <th>Role</th>
+    <th></th>
   </tr>
   <% for (let i = 0; i < users.length; i++) { %>
     <tr>
@@ -20,6 +21,20 @@
       <td><%= users[i].email %></td>
       <td><%= users[i].phone %></td>
       <td><%= users[i].role %></td>
+      <td>
+        <% if (users[i].id !== currentUser.id) { %>
+          <!-- The hidden box sends the new role -->
+          <form action="/admin/users/<%= users[i].id %>/role" method="POST" class="inline-form">
+            <% if (users[i].role === "admin") { %>
+              <input type="hidden" name="role" value="user">
+              <button type="submit" class="link-button">Make user</button>
+            <% } else { %>
+              <input type="hidden" name="role" value="admin">
+              <button type="submit" class="link-button">Make admin</button>
+            <% } %>
+          </form>
+        <% } %>
+      </td>
     </tr>
   <% } %>
 </table>
