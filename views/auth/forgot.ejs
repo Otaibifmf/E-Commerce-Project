@@ -1,0 +1,26 @@
+<%- include("../partials/header", { title: title }) %>
+
+<h1>Forgot your password?</h1>
+
+<% if (resetLink) { %>
+  <!-- A real shop would email this link instead of showing it -->
+  <div class="alert alert-success">
+    Your reset link is ready (it works for 30 minutes):
+    <a href="<%= resetLink %>">Reset my password</a>
+  </div>
+<% } else { %>
+  <p>Type the email of your account and we will make a link to set a new password.</p>
+
+  <form action="/forgot" method="POST" class="form">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required value="<%= email %>">
+      <% if (errors.email) { %><p class="field-error"><%= errors.email.msg %></p><% } %>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Get reset link</button>
+    <p><a href="/login">Back to login</a></p>
+  </form>
+<% } %>
+
+<%- include("../partials/footer") %>

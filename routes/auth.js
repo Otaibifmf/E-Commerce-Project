@@ -2,6 +2,7 @@
 const express = require("express");
 const { body, validationResult } = require("express-validator");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const rateLimit = require("express-rate-limit");
 const pool = require("../config/db");
 
@@ -125,6 +126,64 @@ router.post("/logout", function (req, res) {
   delete req.session.user;
   req.session.flash = { type: "success", text: "You have logged out" };
   res.redirect("/");
+});
+
+// GET /forgot - ask for the email of the account
+router.get("/forgot", function (req, res) {
+  if (req.session.user) {
+    return res.redirect("/");
+  }
+  res.render("auth/forgot", { title: "Forgot password", email: "", errors: {}, resetLink: "" });
+});
+
+// Server-side rule for the forgot form
+const forgotRules = [body("email").trim().isEmail().withMessage("Enter a valid email")];
+
+// POST /forgot - make a reset link for this email.
+// A real shop would email the link; this project shows it on the page instead.
+router.post("/forgot", forgotRules, async function (req, res) {
+  try {
+    const result = validationResult(req);
+    const errors = result.mapped();
+    let hasErrors = result.array().length > 0;
+
+    // The email must belong to an account
+    const [rows] = await pool.query("SELECT id FROM users WHERE email = ?", [req.body.email]);
+    if (!hasErrors && rows.length === 0) {
+      errors.email = { msg: "No account uses this email" };
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      return res.render("auth/forgot", {
+        title: "Forgot password",
+        email: req.body.email,
+        errors: errors,
+        resetLink: "",
+      });
+    }
+
+    // 64 random characters that nobody can guess (Node's built-in crypto module)
+    const token = crypto.randomBytes(32).toString("hex");
+    // The link works for 30 minutes
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    await pool.query("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)", [
+      rows[0].id,
+      token,
+      expiresAt,
+    ]);
+
+    res.render("auth/forgot", {
+      title: "Forgot password",
+      email: req.body.email,
+      errors: {},
+      resetLink: "/reset/" + token,
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
 });
 
 module.exports = router;
