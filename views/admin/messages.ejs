@@ -1,0 +1,26 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Messages</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<% if (messages.length === 0) { %>
+  <p class="muted">No messages yet.</p>
+<% } else { %>
+  <table class="admin-table">
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Message</th>
+    </tr>
+    <% for (let i = 0; i < messages.length; i++) { %>
+      <tr>
+        <td><%= messages[i].name %></td>
+        <td><%= messages[i].email %></td>
+        <td><%= messages[i].message %></td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
