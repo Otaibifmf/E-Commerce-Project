@@ -186,4 +186,73 @@ router.post("/forgot", forgotRules, async function (req, res) {
   }
 });
 
+// Finds the reset link with this token. Gives null when there is
+// no such link or its 30 minutes are over.
+async function findReset(token) {
+  const [rows] = await pool.query("SELECT user_id, expires_at FROM password_resets WHERE token = ?", [
+    token,
+  ]);
+  if (rows.length === 0 || rows[0].expires_at < new Date()) {
+    return null;
+  }
+  return rows[0];
+}
+
+// GET /reset/:token - form for the new password
+router.get("/reset/:token", async function (req, res) {
+  try {
+    const reset = await findReset(req.params.token);
+    if (reset === null) {
+      req.session.flash = { type: "error", text: "This link is invalid or expired" };
+      return res.redirect("/forgot");
+    }
+    res.render("auth/reset", { title: "Set a new password", token: req.params.token, errors: {} });
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
+// Server-side rules for the new password (same as register)
+const resetRules = [
+  body("password").isLength({ min: 8 }).withMessage("Password must be at least 8 characters"),
+  body("confirmPassword")
+    .custom(function (value, { req }) {
+      return value === req.body.password;
+    })
+    .withMessage("Passwords do not match"),
+];
+
+// POST /reset/:token - save the new password
+router.post("/reset/:token", resetRules, async function (req, res) {
+  try {
+    const reset = await findReset(req.params.token);
+    if (reset === null) {
+      req.session.flash = { type: "error", text: "This link is invalid or expired" };
+      return res.redirect("/forgot");
+    }
+
+    const result = validationResult(req);
+    if (result.array().length > 0) {
+      return res.render("auth/reset", {
+        title: "Set a new password",
+        token: req.params.token,
+        errors: result.mapped(),
+      });
+    }
+
+    const passwordHash = bcrypt.hashSync(req.body.password, 12);
+    await pool.query("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, reset.user_id]);
+
+    // The link works only once: remove all of this user's reset links
+    await pool.query("DELETE FROM password_resets WHERE user_id = ?", [reset.user_id]);
+
+    req.session.flash = { type: "success", text: "Password changed, please log in" };
+    res.redirect("/login");
+  } catch (err) {
+    console.log(err);
+    res.status(500).render("500");
+  }
+});
+
 module.exports = router;
