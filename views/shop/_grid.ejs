@@ -1,0 +1,18 @@
+<%# Grid of book cards. Used by Home, Category and Search. Expects: products %>
+<div class="book-grid">
+  <% for (let i = 0; i < products.length; i++) { %>
+    <% const book = products[i]; %>
+    <a class="book-card" href="/product/<%= book.id %>">
+      <img src="<%= book.image || '/uploads/seed/placeholder.jpg' %>" alt="Cover of <%= book.title %>">
+      <div class="book-info">
+        <h3><%= book.title %></h3>
+        <p class="book-author">by <%= book.author %></p>
+        <p class="book-summary"><%= book.summary %></p>
+        <p class="book-price"><%= Number(book.price).toFixed(2) %> SAR</p>
+        <% if (book.stock === 0) { %>
+          <p class="out-of-stock">Out of stock</p>
+        <% } %>
+      </div>
+    </a>
+  <% } %>
+</div>
