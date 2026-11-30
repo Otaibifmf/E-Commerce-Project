@@ -3,7 +3,7 @@
   <% for (let i = 0; i < products.length; i++) { %>
     <% const book = products[i]; %>
     <a class="book-card" href="/product/<%= book.id %>">
-      <img src="<%= book.image || '/uploads/seed/placeholder.jpg' %>" alt="Cover of <%= book.title %>">
+      <img src="<%= book.image || '/images/placeholder.jpg' %>" alt="Cover of <%= book.title %>">
       <div class="book-info">
         <h3><%= book.title %></h3>
         <p class="book-author">by <%= book.author %></p>
