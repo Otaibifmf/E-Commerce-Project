@@ -1,0 +1,55 @@
+<%- include('../partials/header', { title: title }) %>
+<link rel="stylesheet" href="/css/shop.css">
+
+<h1>Your cart</h1>
+
+<p id="error" class="out-of-stock"></p>
+
+<div id="emptyCart" class="empty-cart" <%= items.length > 0 ? "hidden" : "" %>>
+  <p class="empty-message">Your cart is empty.</p>
+  <a href="/" class="btn btn-primary">Browse books</a>
+</div>
+
+<% if (items.length > 0) { %>
+  <div id="cartArea">
+    <div class="cart-list">
+      <% items.forEach(function (item) { %>
+        <div class="cart-item" id="item-<%= item.product_id %>">
+          <a href="/product/<%= item.product_id %>">
+            <img src="<%= item.image || '/images/placeholder.jpg' %>" alt="Cover of <%= item.title %>">
+          </a>
+
+          <div class="cart-item-info">
+            <h3><a href="/product/<%= item.product_id %>"><%= item.title %></a></h3>
+            <p class="book-author">by <%= item.author %></p>
+            <p><%= Number(item.price).toFixed(2) %> SAR each</p>
+            <p class="out-of-stock" id="warning-<%= item.product_id %>">
+              <% if (item.stock === 0) { %>Sold out. Please remove it.<% } else if (item.quantity > item.stock) { %>Only <%= item.stock %> left. Please lower the quantity.<% } %>
+            </p>
+          </div>
+
+          <div class="cart-qty-form">
+            <label for="qty-<%= item.product_id %>">Qty</label>
+            <input type="number" id="qty-<%= item.product_id %>"
+                   value="<%= item.quantity %>" min="1" max="<%= item.stock %>">
+            <button type="button" class="btn update-btn" data-id="<%= item.product_id %>">Update</button>
+          </div>
+
+          <p class="cart-line-total" id="line-<%= item.product_id %>"><%= item.lineTotal.toFixed(2) %> SAR</p>
+
+          <button type="button" class="btn btn-danger remove-btn" data-id="<%= item.product_id %>">Remove</button>
+        </div>
+      <% }); %>
+    </div>
+
+    <div class="cart-summary">
+      <p>Subtotal: <strong id="subtotal"><%= subtotal.toFixed(2) %> SAR</strong></p>
+      <a href="/checkout" class="btn btn-primary">Go to checkout</a>
+      <p><a href="/">Continue shopping</a></p>
+    </div>
+  </div>
+<% } %>
+
+<script src="/js/cart.js"></script>
+
+<%- include('../partials/footer') %>
