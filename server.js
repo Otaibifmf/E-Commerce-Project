@@ -46,6 +46,7 @@ app.use(require("./routes/adminOrders"));
 app.use(require("./routes/adminMessages"));
 app.use(require("./routes/pages"));
 app.use(require("./routes/shop"));
+app.use(require("./routes/cart"));
 
 // 404: no route above matched this URL
 app.use(function (req, res) {

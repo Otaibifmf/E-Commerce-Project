@@ -36,16 +36,17 @@
       <p class="in-stock"><%= product.stock %> in stock</p>
     <% } %>
 
-    <!-- Add to Cart: POST /cart/add is login-protected on the server -->
-    <form action="/cart/add" method="POST" class="add-form">
-      <input type="hidden" name="product_id" value="<%= product.id %>">
+    <div class="add-form">
+      <input type="hidden" id="productId" value="<%= product.id %>">
       <label for="quantity">Quantity</label>
-      <input type="number" id="quantity" name="quantity" value="1" min="1"
+      <input type="number" id="quantity" value="1" min="1"
              max="<%= product.stock %>" <%= product.stock === 0 ? "disabled" : "" %>>
-      <button type="submit" class="btn btn-primary" <%= product.stock === 0 ? "disabled" : "" %>>
+      <button type="button" id="addBtn" class="btn btn-primary" <%= product.stock === 0 ? "disabled" : "" %>>
         <%= product.stock === 0 ? "Out of stock" : "Add to Cart" %>
       </button>
-    </form>
+    </div>
+    <p id="cartMessage" class="in-stock"></p>
+    <p id="error" class="out-of-stock"></p>
 
     <h2>Description</h2>
     <p><%= product.description %></p>
@@ -71,5 +72,6 @@
 </section>
 
 <script src="/js/gallery.js"></script>
+<script src="/js/cart.js"></script>
 
 <%- include('../partials/footer') %>
