@@ -1,0 +1,78 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/cart.css">
+
+<h1 id="checkoutPage">Checkout</h1>
+
+<p id="error" class="stock-warning"></p>
+
+<div class="checkout-layout">
+  <div>
+    <h2>Your items</h2>
+    <div class="cart-list">
+      <% for (let item of items) { %>
+        <div class="cart-row" id="item-<%= item.product_id %>">
+          <div class="cart-title">
+            <a href="/product/<%= item.product_id %>"><%= item.title %></a>
+            <p><%= Number(item.price).toFixed(2) %> SAR each</p>
+            <p class="stock-warning" id="warning-<%= item.product_id %>">
+              <% if (item.quantity > item.stock) { %>Only <%= item.stock %> in stock, please lower the quantity<% } %>
+            </p>
+          </div>
+
+          <div class="qty-form">
+            <input type="number" id="qty-<%= item.product_id %>" value="<%= item.quantity %>" min="1" max="<%= item.stock %>">
+            <button type="button" class="btn update-btn" data-id="<%= item.product_id %>">Update</button>
+          </div>
+
+          <p class="cart-line-total" id="line-<%= item.product_id %>"><%= item.lineTotal.toFixed(2) %> SAR</p>
+
+          <button type="button" class="btn btn-danger remove-btn" data-id="<%= item.product_id %>">Remove</button>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <aside class="order-box">
+    <h2>Order summary</h2>
+
+    <% if (couponMessage !== "") { %>
+      <p class="stock-warning"><%= couponMessage %></p>
+    <% } %>
+    <% if (coupon) { %>
+      <p class="coupon-applied">
+        Coupon <strong><%= coupon.code %></strong> applied (<%= coupon.discount_percent %>% off)
+      </p>
+      <form action="/checkout/coupon/remove" method="POST">
+        <button type="submit" class="btn">Remove coupon</button>
+      </form>
+    <% } else { %>
+      <form action="/checkout/coupon" method="POST" class="coupon-form">
+        <input type="text" name="code" placeholder="Coupon code" maxlength="30" required>
+        <button type="submit" class="btn">Apply</button>
+      </form>
+    <% } %>
+
+    <p>Subtotal: <span id="subtotal"><%= subtotal.toFixed(2) %> SAR</span></p>
+    <% if (coupon) { %>
+      <p>Discount: -<%= discount.toFixed(2) %> SAR</p>
+    <% } %>
+    <p class="order-total">Total: <%= total.toFixed(2) %> SAR</p>
+
+    <form action="/checkout/place" method="POST">
+      <div class="form-group">
+        <label for="shipping_address">Shipping address</label>
+        <input type="text" id="shipping_address" name="shipping_address" value="<%= address %>" maxlength="255" required>
+      </div>
+      <p><strong>Payment method:</strong> Cash on Delivery</p>
+      <% if (stockProblem) { %>
+        <button type="submit" class="btn btn-primary" disabled>Place order</button>
+      <% } else { %>
+        <button type="submit" class="btn btn-primary">Place order</button>
+      <% } %>
+    </form>
+  </aside>
+</div>
+
+<script src="/js/cart.js"></script>
+
+<%- include("../partials/footer") %>

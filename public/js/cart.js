@@ -33,7 +33,9 @@ async function updateItem(productId) {
   });
   const results = await response.json();
 
-  if (response.ok) {
+  if (response.ok && document.querySelector("#checkoutPage")) {
+    window.location.href = "/checkout";
+  } else if (response.ok) {
     document.querySelector("#line-" + productId).textContent = results.lineTotal.toFixed(2) + " SAR";
     document.querySelector("#subtotal").textContent = results.subtotal.toFixed(2) + " SAR";
     document.querySelector("#warning-" + productId).textContent = "";
@@ -49,7 +51,9 @@ async function removeItem(productId) {
   });
   const results = await response.json();
 
-  if (response.ok) {
+  if (response.ok && document.querySelector("#checkoutPage")) {
+    window.location.href = "/checkout";
+  } else if (response.ok) {
     document.querySelector("#item-" + productId).remove();
     document.querySelector("#subtotal").textContent = results.subtotal.toFixed(2) + " SAR";
     document.querySelector("#error").textContent = "";

@@ -1,0 +1,29 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/cart.css">
+
+<div class="success-box">
+  <h1>Thank you for your order!</h1>
+  <p>Your order number is <strong><%= order.id %></strong>.</p>
+  <p>Status: <strong><%= order.status %></strong> &middot; Payment: Cash on Delivery</p>
+
+  <h2>Items</h2>
+  <% for (let item of items) { %>
+    <p>
+      <a href="/product/<%= item.product_id %>"><%= item.title %></a>
+      &times; <%= item.quantity %>
+      &mdash; <%= (Number(item.unit_price) * item.quantity).toFixed(2) %> SAR
+    </p>
+  <% } %>
+
+  <p>Subtotal: <%= Number(order.subtotal).toFixed(2) %> SAR</p>
+  <% if (Number(order.discount) > 0) { %>
+    <p>Discount: -<%= Number(order.discount).toFixed(2) %> SAR</p>
+  <% } %>
+  <p class="order-total">Total: <%= Number(order.total).toFixed(2) %> SAR</p>
+
+  <p><strong>Shipping to:</strong> <%= order.shipping_address %></p>
+
+  <a class="btn btn-primary" href="/">Continue shopping</a>
+</div>
+
+<%- include("../partials/footer") %>
