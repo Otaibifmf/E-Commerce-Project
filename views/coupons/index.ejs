@@ -1,0 +1,69 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<h1>Manage coupons</h1>
+<p><a href="/admin">Back to dashboard</a></p>
+
+<h2>Add a coupon</h2>
+<% for (let message of errors) { %>
+  <div class="alert alert-error"><%= message %></div>
+<% } %>
+<form action="/admin/coupons" method="POST" class="form">
+  <div class="form-group">
+    <label for="code">Code</label>
+    <input type="text" id="code" name="code" value="<%= old.code %>" maxlength="30" pattern="[A-Za-z0-9]{3,30}" required>
+  </div>
+  <div class="form-group">
+    <label for="discount_percent">Discount (%)</label>
+    <input type="number" id="discount_percent" name="discount_percent" value="<%= old.discount_percent %>" min="1" max="90" required>
+  </div>
+  <div class="form-group">
+    <label for="min_order">Minimum order (SAR)</label>
+    <input type="number" id="min_order" name="min_order" value="<%= old.min_order %>" min="0" step="0.01">
+  </div>
+  <div class="form-group">
+    <label for="expires_at">Expires on (leave empty for never)</label>
+    <input type="date" id="expires_at" name="expires_at" value="<%= old.expires_at %>">
+  </div>
+  <button type="submit" class="btn btn-primary">Add coupon</button>
+</form>
+
+<h2>All coupons</h2>
+<% if (coupons.length === 0) { %>
+  <p class="muted">No coupons yet.</p>
+<% } else { %>
+  <table class="admin-table">
+    <tr>
+      <th>Code</th>
+      <th>Discount</th>
+      <th>Minimum order</th>
+      <th>Expires</th>
+      <th>Status</th>
+      <th>Used in orders</th>
+      <th></th>
+    </tr>
+    <% for (let coupon of coupons) { %>
+      <tr>
+        <td><strong><%= coupon.code %></strong></td>
+        <td><%= coupon.discount_percent %>%</td>
+        <td><%= Number(coupon.min_order).toFixed(2) %> SAR</td>
+        <td>
+          <% if (coupon.expires_at === null) { %>Never<% } else { %><%= new Date(coupon.expires_at).toLocaleDateString() %><% } %>
+          <% if (coupon.expired) { %><span class="muted">(expired)</span><% } %>
+        </td>
+        <td><%= coupon.active ? "Active" : "Inactive" %></td>
+        <td><%= coupon.used %></td>
+        <td>
+          <form action="/admin/coupons/<%= coupon.id %>/toggle" method="POST" class="inline-form">
+            <button type="submit" class="link-button"><%= coupon.active ? "Deactivate" : "Activate" %></button>
+          </form>
+          <form action="/admin/coupons/<%= coupon.id %>/delete" method="POST" class="inline-form">
+            <button type="submit" class="link-button danger-link">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
