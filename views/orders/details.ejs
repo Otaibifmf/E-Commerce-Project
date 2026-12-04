@@ -1,0 +1,41 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/orders.css">
+
+<p><a href="/orders">Back to my orders</a></p>
+<h1>Order #<%= order.id %></h1>
+<p>
+  Placed on <%= new Date(order.created_at).toLocaleDateString() %>
+  · Status: <span class="status status-<%= order.status %>"><%= order.status %></span>
+  · Payment: Cash on Delivery
+</p>
+
+<table class="orders-table">
+  <tr>
+    <th>Book</th>
+    <th>Price</th>
+    <th>Quantity</th>
+    <th>Line total</th>
+  </tr>
+  <% for (let item of items) { %>
+    <tr>
+      <td>
+        <a href="/product/<%= item.product_id %>"><%= item.title %></a>
+        <span class="muted">by <%= item.author %></span>
+      </td>
+      <td><%= Number(item.unit_price).toFixed(2) %> SAR</td>
+      <td><%= item.quantity %></td>
+      <td><%= item.lineTotal.toFixed(2) %> SAR</td>
+    </tr>
+  <% } %>
+</table>
+
+<div class="order-totals">
+  <p>Subtotal: <%= Number(order.subtotal).toFixed(2) %> SAR</p>
+  <% if (Number(order.discount) > 0) { %>
+    <p>Discount<% if (order.coupon_code) { %> (<%= order.coupon_code %>)<% } %>: -<%= Number(order.discount).toFixed(2) %> SAR</p>
+  <% } %>
+  <p class="order-total">Total: <%= Number(order.total).toFixed(2) %> SAR</p>
+  <p><strong>Shipping to:</strong> <%= order.shipping_address %></p>
+</div>
+
+<%- include("../partials/footer") %>

@@ -1,0 +1,34 @@
+<%- include("../partials/header", { title: title }) %>
+<link rel="stylesheet" href="/css/orders.css">
+
+<h1>My orders</h1>
+
+<% if (orders.length === 0) { %>
+  <div class="orders-empty">
+    <p>You have not placed any orders yet.</p>
+    <a class="btn btn-primary" href="/">Browse books</a>
+  </div>
+<% } else { %>
+  <table class="orders-table">
+    <tr>
+      <th>Order #</th>
+      <th>Date</th>
+      <th>Books</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+    <% for (let order of orders) { %>
+      <tr>
+        <td><%= order.id %></td>
+        <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+        <td><%= order.books %></td>
+        <td><%= Number(order.total).toFixed(2) %> SAR</td>
+        <td><span class="status status-<%= order.status %>"><%= order.status %></span></td>
+        <td><a href="/orders/<%= order.id %>">View</a></td>
+      </tr>
+    <% } %>
+  </table>
+<% } %>
+
+<%- include("../partials/footer") %>
