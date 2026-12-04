@@ -53,25 +53,62 @@
   </div>
 </div>
 
-<section class="reviews">
+<section class="reviews" id="reviews">
   <h2>Reviews</h2>
+
+  <% if (feeling) { %>
+    <p class="feeling feeling-<%= feeling.label.replace(' ', '-') %>">
+      Readers feel: <strong><%= feeling.label %></strong> (<%= feeling.percent %>% positive)
+    </p>
+  <% } %>
+
+  <% if (!currentUser) { %>
+    <p><a href="/login">Log in</a> to write a review.</p>
+  <% } else if (hasReviewed) { %>
+    <p class="muted">You have already reviewed this book.</p>
+  <% } else { %>
+    <div class="review-form">
+      <h3>Write a review</h3>
+      <input type="hidden" id="reviewProductId" value="<%= product.id %>">
+      <div class="form-group">
+        <label for="reviewRating">Rating</label>
+        <select id="reviewRating">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="reviewComment">Your review</label>
+        <textarea id="reviewComment" rows="4" maxlength="1000"></textarea>
+      </div>
+      <button type="button" id="reviewBtn" class="btn btn-primary">Post review</button>
+      <p id="reviewError" class="out-of-stock"></p>
+    </div>
+  <% } %>
+
   <% if (reviews.length === 0) { %>
     <p class="empty-message">No reviews yet.</p>
   <% } %>
-  <% for (let i = 0; i < reviews.length; i++) { %>
+  <% for (let review of reviews) { %>
     <div class="review">
       <p>
-        <strong><%= reviews[i].name %></strong>
-        <span class="stars"><%= "★".repeat(reviews[i].rating) %><%= "☆".repeat(5 - reviews[i].rating) %></span>
+        <strong><%= review.name %></strong>
+        <span class="stars"><%= "★".repeat(review.rating) %><%= "☆".repeat(5 - review.rating) %></span>
+        <span class="mood mood-<%= review.mood %>" title="Sentiment: <%= review.mood %>">
+          <%= review.mood === "positive" ? "😊" : review.mood === "negative" ? "😞" : "😐" %>
+        </span>
       </p>
-      <!-- <%= %> escapes the comment, so a review can't inject HTML or scripts -->
-      <p><%= reviews[i].comment %></p>
-      <p class="review-date"><%= new Date(reviews[i].created_at).toLocaleDateString() %></p>
+      <p><%= review.comment %></p>
+      <p class="review-date"><%= new Date(review.created_at).toLocaleDateString() %></p>
     </div>
   <% } %>
 </section>
 
 <script src="/js/gallery.js"></script>
 <script src="/js/cart.js"></script>
+<script src="/js/reviews.js"></script>
 
 <%- include('../partials/footer') %>
