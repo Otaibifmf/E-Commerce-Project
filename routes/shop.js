@@ -155,9 +155,20 @@ router.get("/product/:id", async function (req, res) {
 
     // Reviews with the reviewer's name, newest first
     const [reviews] = await pool.query(
-      "SELECT r.rating, r.comment, r.sentiment_score, r.created_at, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.product_id = ? ORDER BY r.created_at DESC, r.id DESC",
+      "SELECT r.user_id, r.rating, r.comment, r.sentiment_score, r.created_at, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.product_id = ? ORDER BY r.created_at DESC, r.id DESC",
       [id]
     );
+
+    const feeling = sentimentSummary(reviews);
+
+    let hasReviewed = false;
+    if (req.session.user) {
+      for (let review of reviews) {
+        if (review.user_id === req.session.user.id) {
+          hasReviewed = true;
+        }
+      }
+    }
 
     // Average rating: add all ratings, divide by how many there are
     let average = 0;
@@ -175,11 +186,47 @@ router.get("/product/:id", async function (req, res) {
       images: images,
       reviews: reviews,
       average: average,
+      feeling: feeling,
+      hasReviewed: hasReviewed,
     });
   } catch (err) {
     console.log(err);
     res.status(500).render("500");
   }
 });
+
+function sentimentSummary(reviews) {
+  let positive = 0;
+  let negative = 0;
+  let scored = 0;
+  for (let review of reviews) {
+    if (review.sentiment_score === null) {
+      review.mood = "neutral";
+      continue;
+    }
+    scored = scored + 1;
+    if (review.sentiment_score > 0) {
+      review.mood = "positive";
+      positive = positive + 1;
+    } else if (review.sentiment_score < 0) {
+      review.mood = "negative";
+      negative = negative + 1;
+    } else {
+      review.mood = "neutral";
+    }
+  }
+
+  if (scored === 0) {
+    return null;
+  }
+  const percent = Math.round((positive / scored) * 100);
+  let label = "mixed";
+  if (percent >= 60) {
+    label = "mostly positive";
+  } else if (Math.round((negative / scored) * 100) >= 60) {
+    label = "mostly negative";
+  }
+  return { label: label, percent: percent };
+}
 
 module.exports = router;

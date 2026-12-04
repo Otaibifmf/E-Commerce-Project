@@ -206,3 +206,41 @@
     text-align: left;
   }
 }
+
+.feeling {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--radius, 8px);
+  background: #edf2f7;
+}
+.feeling-mostly-positive {
+  background: #c6f6d5;
+  color: #22543d;
+}
+.feeling-mostly-negative {
+  background: #fed7d7;
+  color: #742a2a;
+}
+.feeling-mixed {
+  background: #fefcbf;
+  color: #744210;
+}
+.mood {
+  margin-left: 6px;
+}
+.review-form {
+  max-width: 600px;
+  margin: 15px 0 25px;
+  padding: 15px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: var(--radius, 8px);
+}
+.review-form h3 {
+  margin-top: 0;
+}
+.review-form textarea,
+.review-form select {
+  width: 100%;
+  box-sizing: border-box;
+}
