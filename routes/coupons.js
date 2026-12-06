@@ -87,7 +87,12 @@ router.post("/admin/coupons", requireAdmin, async function (req, res) {
 
 router.post("/admin/coupons/:id/toggle", requireAdmin, async function (req, res) {
   try {
-    const [result] = await pool.query("UPDATE coupons SET active = NOT active WHERE id = ?", [parseInt(req.params.id)]);
+    const couponId = parseInt(req.params.id);
+    if (isNaN(couponId)) {
+      return res.status(404).render("404");
+    }
+
+    const [result] = await pool.query("UPDATE coupons SET active = NOT active WHERE id = ?", [couponId]);
     if (result.affectedRows === 0) {
       return res.status(404).render("404");
     }
@@ -102,6 +107,10 @@ router.post("/admin/coupons/:id/toggle", requireAdmin, async function (req, res)
 router.post("/admin/coupons/:id/delete", requireAdmin, async function (req, res) {
   try {
     const couponId = parseInt(req.params.id);
+    if (isNaN(couponId)) {
+      return res.status(404).render("404");
+    }
+
     const [coupons] = await pool.query("SELECT code FROM coupons WHERE id = ?", [couponId]);
     if (coupons.length === 0) {
       return res.status(404).render("404");
