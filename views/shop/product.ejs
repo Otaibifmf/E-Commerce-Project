@@ -107,6 +107,13 @@
   <% } %>
 </section>
 
+<% if (alsoBought.length > 0) { %>
+  <section>
+    <h2>Customers who bought this also bought</h2>
+    <%- include('_grid', { products: alsoBought }) %>
+  </section>
+<% } %>
+
 <script src="/js/gallery.js"></script>
 <script src="/js/cart.js"></script>
 <script src="/js/reviews.js"></script>
