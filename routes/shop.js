@@ -1,6 +1,7 @@
 // Shop pages Home, Category, Search and Product details.
 const express = require("express");
 const pool = require("../config/db");
+const { getAlsoBought } = require("../services/recommend");
 
 const router = express.Router();
 const PER_PAGE = 12; // books per page
@@ -180,6 +181,9 @@ router.get("/product/:id", async function (req, res) {
       average = sum / reviews.length;
     }
 
+    // AI: books that were bought in the same orders as this one
+    const alsoBought = await getAlsoBought(id);
+
     res.render("shop/product", {
       title: products[0].title,
       product: products[0],
@@ -188,6 +192,7 @@ router.get("/product/:id", async function (req, res) {
       average: average,
       feeling: feeling,
       hasReviewed: hasReviewed,
+      alsoBought: alsoBought,
     });
   } catch (err) {
     console.log(err);
