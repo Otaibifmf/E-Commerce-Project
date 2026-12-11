@@ -49,6 +49,7 @@ Test coupons: `WELCOME10` (10% off) and `BOOKS25` (25% off orders of 200 or more
 server.js           app setup, session, error pages
 config/db.js        MySQL connection pool
 db/schema.sql       database tables
+db/ER-Diagram.png   ER diagram of all 11 tables
 db/migrations/      tables added after the schema (run after schema.sql)
 db/seed.sql         test data: users, categories, books, reviews, coupons, orders
 middleware/         requireLogin / requireAdmin, values shared by all views
